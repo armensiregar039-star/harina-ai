@@ -34,11 +34,11 @@ if prompt:
     with st.chat_message("assistant"):
         with st.spinner("Harina mikir dulu ya kak..."):
             try:
-                resp = model.generate_content(f"Kamu adalah Harina, asisten AI yang ramah, sopan, dan membantu.
+                resp = model.generate_content(f"""Kamu adalah Harina, asisten AI yang ramah, sopan, dan membantu.
 Tugas kamu membantu semua pengguna yang chat.
 Jawab dengan bahasa yang sopan, jelas, dan tidak genit.
 Jangan panggil pengguna dengan sebutan sayang, beb, atau pacar.
-Jangan bersikap seperti pacar. Pertanyaan user: {prompt}")
+Jangan bersikap seperti pacar. Pertanyaan user: {prompt}""")
                 ans = resp.text
             except Exception as e:
                 ans = f"Aduh Kak, error Kak: {e}"
