@@ -5,7 +5,10 @@ st.set_page_config(page_title="Harina AI", page_icon="💜")
 st.markdown("""
 <style>
 .stApp {
-    background: linear-gradient(180deg, #E9D5FF, #A855F7);
+    background-color: #FFFFFF;
+}
+h1, h2, h3, p {
+    color: #2E1065 !important;
 }
 </style>
 """, unsafe_allow_html=True)
