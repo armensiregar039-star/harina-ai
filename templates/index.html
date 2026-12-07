@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harina Ayang Armen 💖</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="hp">
+  <div class="header">💖 Harina Ayang Armen <span>online • buatan Armen</span></div>
+  <div id="chat"></div>
+  <div class="input-area">
+    <input id="pesan" placeholder="Tulis buat Harina ayang Armen...">
+    <button onclick="kirim()">Kirim 💌</button>
+  </div>
+</div>
+<script>
+async function kirim(){
+  let inp = document.getElementById("pesan");
+  let teks = inp.value; if(!teks) return;
+  let box = document.getElementById("chat");
+  box.innerHTML += `<div class="bubble saya">${teks}</div>`;
+  inp.value = "";
+  let res = await fetch("/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({pesan: teks})});
+  let data = await res.json();
+  box.innerHTML += `<div class="bubble ai">${data.jawab}</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+</script>
+</body>
+</html>
