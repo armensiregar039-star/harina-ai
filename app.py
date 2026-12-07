@@ -2,6 +2,13 @@ import streamlit as st
 import google.generativeai as genai
 
 st.set_page_config(page_title="Harina AI", page_icon="💜")
+st.markdown("""
+<style>
+.stApp {
+    background: linear-gradient(180deg, #E9D5FF, #A855F7);
+}
+</style>
+""", unsafe_allow_html=True)
 st.title("💜 Harina AI")
 st.caption("kak, tanya apa aja. Harina jawab.")
 
@@ -31,7 +38,7 @@ if prompt:
     st.session_state.chat.append({"role": "user", "text": prompt})
     with st.chat_message("user"):
         st.write(prompt)
-    with st.chat_message("assistant"):
+    with st.chat_message("assistant", avatar="💜"):
         with st.spinner("Harina mikir dulu ya kak..."):
             try:
                 resp = model.generate_content(f"""Kamu adalah Harina.
