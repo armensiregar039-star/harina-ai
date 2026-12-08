@@ -1,7 +1,6 @@
 
 import streamlit as st
-from google import genai
-import os
+import google.generativeai as genai
 
 
 st.set_page_config(page_title="Harina AI", page_icon="💜", layout="centered")
@@ -25,7 +24,6 @@ try:
     API_KEY = st.secrets["GEMINI_API_KEY"]
 except:
     API_KEY = os.environ.get("GEMINI_API_KEY")
-client = genai.Client(api_key=API_KEY)
 if not API_KEY:
     st.warning("Kak, API Key belum dipasang! Pasang di Manage App -> Secrets -> GEMINI_API_KEY")
     st.stop()
