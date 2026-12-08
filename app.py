@@ -59,7 +59,7 @@ model = genai.GenerativeModel("gemini-3.5-flash-lite", system_instruction=OTAK_H
 # --- HEADER WA, KAK ---
 st.markdown("""
 <div class="wa-header">
-    <img src="https://i.imgur.com/8Qm8Z0v.png">
+    <img src="https://raw.githubusercontent.com/armensiregar039-star/harina-ai/main/harina.jpg">
     <div><b>💜 Harina AI</b><br><span>online • buatan Armen Siregar</span></div>
 </div>
 """, unsafe_allow_html=True)
