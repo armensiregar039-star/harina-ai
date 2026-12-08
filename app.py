@@ -85,7 +85,7 @@ if prompt:
         tempat_jawaban.markdown("Harina lagi ngetik... 💭 tunggu sebentar ya Kak...")
 
         try:
-            resp = models.generate_content(model="gemini-2.5-flash", contents=full_prompt)
+            resp = model.generate_content(model="gemini-3.5-flash-lite", contents=full_prompt)
             ans = resp.text
         except Exception as e:
             ans = f"Maaf Kak, Harina error: {e}"
