@@ -1,5 +1,10 @@
 
 import streamlit as st
+st.markdown("""
+<style>
+footer {visibility: hidden;}
+</style>
+""", unsafe_allow_html=True)
 import google.generativeai as genai
 
 st.set_page_config(page_title="Harina AI", page_icon="💜", layout="centered")
