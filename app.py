@@ -5,11 +5,21 @@ st.markdown("""
 footer {visibility: hidden !important; display: none !important;}
 #MainMenu {visibility: hidden !important; display: none !important;}
 header {visibility: hidden !important; display: none !important;}
-.stAppDeployButton {display: none !important;}
-div[data-testid="stToolbar"] {visibility: hidden !important; display: none !important;}
-div[data-testid="stDecoration"] {display: none !important;}
-div[data-testid="stStatusWidget"] {display: none !important;}
-iframe[title="streamlit"] {display: none !important;}
+div[data-testid="stAppViewContainer"]::after {
+content: "Dibuat oleh Armen ❤️";
+position: fixed;
+bottom: 0;
+left: 0;
+right: 0;
+height: 40px;
+background: #FFC0D9;
+color: #FFFFFF;
+font-size: 14px;
+font-weight: bold;
+text-align: center;
+line-height: 40px;
+z-index: 9999999;
+}
 </style>
 """, unsafe_allow_html=True)
 import google.generativeai as genai
