@@ -1,4 +1,3 @@
-
 import streamlit as st
 import google.generativeai as genai
 
@@ -20,7 +19,7 @@ header, footer, .stAppDeployButton {visibility: hidden !important; display: none
 """, unsafe_allow_html=True)
 
 # --- API KEY, KAK - SAMA KAYAK YANG LAMA, KAK ---
-    API_KEY = st.secrets["GEMINI_API_KEY"]
+API_KEY = st.secrets["GEMINI_API_KEY"]
 
 if not API_KEY:
     st.warning("Kak, API Key belum dipasang! Pasang di Manage App -> Secrets -> GEMINI_API_KEY")
