@@ -2,7 +2,14 @@
 import streamlit as st
 st.markdown("""
 <style>
-footer {visibility: hidden;}
+footer {visibility: hidden !important; display: none !important;}
+#MainMenu {visibility: hidden !important; display: none !important;}
+header {visibility: hidden !important; display: none !important;}
+.stAppDeployButton {display: none !important;}
+div[data-testid="stToolbar"] {visibility: hidden !important; display: none !important;}
+div[data-testid="stDecoration"] {display: none !important;}
+div[data-testid="stStatusWidget"] {display: none !important;}
+iframe[title="streamlit"] {display: none !important;}
 </style>
 """, unsafe_allow_html=True)
 import google.generativeai as genai
