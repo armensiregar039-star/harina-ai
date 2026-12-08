@@ -1,5 +1,7 @@
 import streamlit as st
 import google.generativeai as genai
+genai.configure(api_key=st.secrets["GEMINI_API_KEY"])
+model = genai.GenerativeModel("gemini-3.5-flash-lite")
 
 
 st.set_page_config(page_title="Harina AI", page_icon="💜", layout="centered")
@@ -84,9 +86,11 @@ if prompt:
         tempat_jawaban = st.empty()
         tempat_jawaban.markdown("Harina lagi ngetik... 💭 tunggu sebentar ya Kak...")
 
-        try:
-            resp = model.generate_content(model="gemini-3.5-flash-lite", contents=full_prompt)
-            ans = resp.text
+full_prompt = f"{OTAK_HARINA}\n\nChat: {st.session_state.chat}\n\nUser: {prompt}\nHarina:"
+
+try:
+    resp = model.generate_content(full_prompt)
+    ans = resp.text
         except Exception as e:
             ans = f"Maaf Kak, Harina error: {e}"
 
