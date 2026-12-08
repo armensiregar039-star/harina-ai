@@ -1,35 +1,39 @@
+import html
 import streamlit as st
 import google.generativeai as genai
-genai.configure(api_key=st.secrets["GEMINI_API_KEY"])
-model = genai.GenerativeModel("gemini-3.5-flash-lite")
 
-
+# set_page_config harus jadi perintah Streamlit pertama
 st.set_page_config(page_title="Harina AI", page_icon="💜", layout="centered")
 
-# --- CSS WA, KAK ---
-st.markdown("""
-<style>
-header, footer, .stAppDeployButton {visibility: hidden !important; display: none !important;}
-.stApp {background: #EFEAE2 !important;}
-.wa-header {background: #075E54; color: white; padding: 12px 15px; border-radius: 0px 0px 10px 10px; display: flex; align-items: center; gap: 10px;}
-.wa-header img {width: 42px; height: 42px; border-radius: 50%; background: white; object-fit: cover;}
-.wa-header b {font-size: 17px;}
-.wa-header span {font-size: 12px; color: #D9FDD3;}
-.bubble-user {background: #D9FDD3; padding: 8px 12px; border-radius: 12px 12px 0px 12px; margin: 5px 0px 5px auto; max-width: 85%; width: fit-content; color: #111; font-size: 15px;}
-.bubble-harina {background: white; padding: 8px 12px; border-radius: 12px 12px 12px 0px; margin: 5px auto 5px 0px; max-width: 85%; width: fit-content; color: #111; font-size: 15px; box-shadow: 0 1px 1px rgba(0,0,0,0.1);}
-</style>
-""", unsafe_allow_html=True)
+MODEL_NAME = "gemini-3.5-flash-lite"  # ganti kalau nama model ini ditolak API
 
-# --- API KEY, KAK - SAMA KAYAK YANG LAMA, KAK ---
-API_KEY = st.secrets["GEMINI_API_KEY"]
-
+# --- API KEY ---
+API_KEY = st.secrets.get("GEMINI_API_KEY", "")
 if not API_KEY:
     st.warning("Kak, API Key belum dipasang! Pasang di Manage App -> Secrets -> GEMINI_API_KEY")
     st.stop()
-
 genai.configure(api_key=API_KEY)
 
-# --- OTAKNYA HARINA DI SINI, KAK - PAKE SYSTEM_INSTRUCTION, KAK ---
+# --- CSS: gaya WA + sembunyikan header/footer/badge Streamlit ---
+st.markdown("""
+<style>
+#MainMenu, header, footer, .stAppDeployButton, [data-testid="stToolbar"],
+[data-testid="stDecoration"], [data-testid="stStatusWidget"],
+div[class*="viewerBadge"], a[href*="streamlit.io"] {
+    visibility: hidden !important; display: none !important; height: 0 !important;
+}
+.stApp {background: #EFEAE2 !important;}
+.block-container {padding-top: 0rem !important; padding-bottom: 5rem !important;}
+.wa-header {background: #075E54; color: white; padding: 12px 15px; border-radius: 0 0 10px 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 10px;}
+.wa-header img {width: 42px; height: 42px; border-radius: 50%; background: white; object-fit: cover;}
+.wa-header b {font-size: 17px;}
+.wa-header span {font-size: 12px; color: #D9FDD3;}
+.bubble-user {background: #D9FDD3; padding: 8px 12px; border-radius: 12px 12px 0 12px; margin: 5px 0 5px auto; max-width: 85%; width: fit-content; color: #111; font-size: 15px; word-wrap: break-word;}
+.bubble-harina {background: white; padding: 8px 12px; border-radius: 12px 12px 12px 0; margin: 5px auto 5px 0; max-width: 85%; width: fit-content; color: #111; font-size: 15px; box-shadow: 0 1px 1px rgba(0,0,0,0.1); word-wrap: break-word;}
+</style>
+""", unsafe_allow_html=True)
+
+# --- OTAK HARINA ---
 OTAK_HARINA = """
 Kamu adalah Harina.
 Pencipta kamu adalah Armen Siregar.
@@ -53,9 +57,32 @@ Kamu tau soal Batam:
 Kamu selalu manggil yang chat dengan 'Kak', Kak!
 """
 
-model = genai.GenerativeModel("gemini-3.5-flash-lite", system_instruction=OTAK_HARINA)
+@st.cache_resource
+def get_model():
+    return genai.GenerativeModel(MODEL_NAME, system_instruction=OTAK_HARINA)
 
-# --- HEADER WA, KAK ---
+model = get_model()
+
+
+def bubble(role, text):
+    """Bikin HTML bubble; teks di-escape biar aman dan baris baru tetap rapi."""
+    safe = html.escape(text).replace("\n", "<br>")
+    css = "bubble-user" if role == "user" else "bubble-harina"
+    return f'<div class="{css}">{safe}</div>'
+
+
+def build_contents(chat):
+    """Ubah riwayat chat ke format Gemini (harus mulai dari role user)."""
+    contents = []
+    for m in chat:
+        role = "user" if m["role"] == "user" else "model"
+        if not contents and role == "model":
+            continue  # lewati sapaan awal
+        contents.append({"role": role, "parts": [m["text"]]})
+    return contents[-20:]  # batasi 20 pesan terakhir biar tidak kepanjangan
+
+
+# --- HEADER WA ---
 st.markdown("""
 <div class="wa-header">
     <img src="https://raw.githubusercontent.com/armensiregar039-star/harina-ai/main/harina.jpg">
@@ -64,37 +91,36 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 if "chat" not in st.session_state:
-    st.session_state.chat = [{"role": "assistant", "text": "Halo, Kak! 🩷 Aku Harina, Kak! Tanya apa aja, Kak!"}]
-
-for m in st.session_state.chat:
-    if m["role"] == "user":
-        st.markdown(f'<div class="bubble-user">{m["text"]}</div>', unsafe_allow_html=True)
-    else:
-        st.markdown(f'<div class="bubble-harina">{m["text"]}</div>', unsafe_allow_html=True)
+    st.session_state.chat = [
+        {"role": "assistant", "text": "Halo, Kak! 🩷 Aku Harina, Kak! Tanya apa aja, Kak!"}
+    ]
 
 prompt = st.chat_input("Kak, mau nanya apa?")
-
 if prompt:
     st.session_state.chat.append({"role": "user", "text": prompt})
 
-    # TAMBAH INI, KAK! BIAR MUNCUL LANGSUNG, KAK!
-    with st.chat_message("user"):
-        st.markdown(prompt)
+# Tampilkan seluruh riwayat (termasuk pesan user yang baru)
+for m in st.session_state.chat:
+    st.markdown(bubble(m["role"], m["text"]), unsafe_allow_html=True)
 
-    # TAMBAH INI, KAK! BIAR DISURUH NUNGGU, KAK!
-    with st.chat_message("assistant"):
-        tempat_jawaban = st.empty()
-        tempat_jawaban.markdown("Harina lagi ngetik... 💭 tunggu sebentar ya Kak...")
+# Jawab dengan streaming: teks muncul bertahap, tanpa st.rerun()
+if prompt:
+    tempat = st.empty()
+    tempat.markdown(bubble("assistant", "Harina lagi ngetik... 💭"), unsafe_allow_html=True)
 
-full_prompt = f"{OTAK_HARINA}\n\nChat: {st.session_state.chat}\n\nUser: {prompt}\nHarina:"
+    ans = ""
+    try:
+        stream = model.generate_content(build_contents(st.session_state.chat), stream=True)
+        for chunk in stream:
+            try:
+                ans += chunk.text
+            except ValueError:
+                continue  # potongan kosong / diblokir
+            tempat.markdown(bubble("assistant", ans + " ▌"), unsafe_allow_html=True)
+        if not ans.strip():
+            ans = "Maaf Kak, Harina belum bisa jawab yang ini. Coba tanya dengan cara lain ya, Kak."
+    except Exception as e:
+        ans = (ans + "\n\n" if ans else "") + f"Maaf Kak, Harina error: {e}"
 
-try:
-    resp = model.generate_content(full_prompt)
-    ans = resp.text
-        except Exception as e:
-            ans = f"Maaf Kak, Harina error: {e}"
-
-        tempat_jawaban.markdown(ans)
-
+    tempat.markdown(bubble("assistant", ans), unsafe_allow_html=True)
     st.session_state.chat.append({"role": "assistant", "text": ans})
-    # JANGAN PAKE st.rerun() LAGI, KAK! HAPUS!
