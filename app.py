@@ -77,9 +77,23 @@ prompt = st.chat_input("Kak, mau nanya apa?")
 
 if prompt:
     st.session_state.chat.append({"role": "user", "text": prompt})
-    try:
-        resp = model.generate_content(prompt)
-        ans = resp.text
-    except Exception as e:
-        ans = f"Aduh Kak, error Kak: {e}"
+
+    # TAMBAH INI, KAK! BIAR MUNCUL LANGSUNG, KAK!
+    with st.chat_message("user"):
+        st.markdown(prompt)
+
+    # TAMBAH INI, KAK! BIAR DISURUH NUNGGU, KAK!
+    with st.chat_message("assistant"):
+        tempat_jawaban = st.empty()
+        tempat_jawaban.markdown("Harina lagi ngetik... 💭 tunggu sebentar ya Kak...")
+
+        try:
+            resp = client.models.generate_content(model="gemini-2.5-flash", contents=full_prompt)
+            ans = resp.text
+        except Exception as e:
+            ans = f"Maaf Kak, Harina error: {e}"
+
+        tempat_jawaban.markdown(ans)
+
     st.session_state.chat.append({"role": "assistant", "text": ans})
+    # JANGAN PAKE st.rerun() LAGI, KAK! HAPUS!
