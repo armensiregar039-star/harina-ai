@@ -1,4 +1,8 @@
 import html
+import json
+import os
+import tempfile
+import uuid
 import streamlit as st
 import google.generativeai as genai
 
@@ -90,21 +94,49 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
+# --- Simpan riwayat per sesi (id di URL), supaya tidak hilang kalau halaman reload ---
+SAVE_DIR = os.path.join(tempfile.gettempdir(), "harina_chats")
+os.makedirs(SAVE_DIR, exist_ok=True)
+
+sid = "".join(c for c in str(st.query_params.get("sid", "")) if c.isalnum())[:32]
+if not sid:
+    sid = uuid.uuid4().hex[:12]
+    st.query_params["sid"] = sid
+SAVE_FILE = os.path.join(SAVE_DIR, f"{sid}.json")
+
+
+def load_chat():
+    try:
+        with open(SAVE_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+def save_chat():
+    try:
+        with open(SAVE_FILE, "w", encoding="utf-8") as f:
+            json.dump(st.session_state.chat, f, ensure_ascii=False)
+    except Exception:
+        pass
+
+
 if "chat" not in st.session_state:
-    st.session_state.chat = [
+    st.session_state.chat = load_chat() or [
         {"role": "assistant", "text": "Halo, Kak! 🩷 Aku Harina, Kak! Tanya apa aja, Kak!"}
     ]
 
 prompt = st.chat_input("Kak, mau nanya apa?")
 if prompt:
     st.session_state.chat.append({"role": "user", "text": prompt})
+    save_chat()
 
 # Tampilkan seluruh riwayat (termasuk pesan user yang baru)
 for m in st.session_state.chat:
     st.markdown(bubble(m["role"], m["text"]), unsafe_allow_html=True)
 
 # Jawab dengan streaming: teks muncul bertahap, tanpa st.rerun()
-if prompt:
+if st.session_state.chat[-1]["role"] == "user":
     tempat = st.empty()
     tempat.markdown(bubble("assistant", "Harina lagi ngetik... 💭"), unsafe_allow_html=True)
 
@@ -124,3 +156,4 @@ if prompt:
 
     tempat.markdown(bubble("assistant", ans), unsafe_allow_html=True)
     st.session_state.chat.append({"role": "assistant", "text": ans})
+    save_chat()
