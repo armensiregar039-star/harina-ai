@@ -83,4 +83,3 @@ if prompt:
     except Exception as e:
         ans = f"Aduh Kak, error Kak: {e}"
     st.session_state.chat.append({"role": "assistant", "text": ans})
-    st.rerun()
